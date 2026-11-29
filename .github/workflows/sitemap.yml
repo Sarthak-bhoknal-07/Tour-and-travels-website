@@ -1,0 +1,58 @@
+
+name: Automatic Sitemap Update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/src/**"
+      - "frontend/public/**"
+      - "frontend/scripts/**"
+      - "frontend/package.json"
+      - ".github/workflows/sitemap.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate Sitemap
+        working-directory: frontend
+        run: node scripts/generate-sitemap.js
+
+      - name: Save Sitemap to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add frontend/public/sitemap.xml
+
+          if git diff --cached --quiet; then
+            echo "Sitemap is already up to date"
+          else
+            git commit -m "chore: automatic sitemap update [skip ci]"
+            git push
+          fi
+
+      - name: Submit Sitemap to Google
+        env:
+          GSC_CLIENT_EMAIL: ${{ secrets.GSC_CLIENT_EMAIL }}
+          GSC_PRIVATE_KEY: ${{ secrets.GSC_PRIVATE_KEY }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+        run: node frontend/scripts/submit-sitemap.js
