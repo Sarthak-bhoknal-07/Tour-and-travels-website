@@ -50,11 +50,11 @@ export default function Home() {
               </span>
             </motion.div>
 
-            <motion.h1 variants={heroItem} className="text-5xl sm:text-8xl lg:text-9xl font-heading font-black leading-[1] mb-2 tracking-tighter">
-              Aadishakti
-            </motion.h1>
-            <motion.h1 variants={heroItem} className="text-5xl sm:text-8xl lg:text-9xl font-heading font-black leading-[1] mb-6 sm:mb-8 tracking-tighter gold-text drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]">
-              Tours & Travels
+            <motion.h1 variants={heroItem} className="text-5xl sm:text-8xl lg:text-9xl font-heading font-black leading-[1] mb-6 sm:mb-8 tracking-tighter">
+              <span className="block mb-2">Aadishakti</span>
+              <span className="block gold-text drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]">
+                Tours & Travels
+              </span>
             </motion.h1>
             
             <motion.p variants={heroItem} className="text-base sm:text-2xl text-gray-300 mb-8 sm:mb-12 max-w-3xl leading-relaxed opacity-90 mx-auto font-medium">
@@ -182,7 +182,7 @@ export default function Home() {
       </section>
       
       {/* SECTION ABOUT US (Inserted below Fleet) */}
-      <About />
+      <About embedded />
 
       {/* SECTION 4 — DRIVER */}
       <DriverSection />

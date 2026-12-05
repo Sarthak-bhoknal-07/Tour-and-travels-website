@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/generate-sitemap.js",
     "build": "vite build",
+    "generate:sitemap": "node scripts/generate-sitemap.js",
+    "submit:sitemap": "node scripts/submit-sitemap.js",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
@@ -31,16 +34,5 @@
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
     "vite": "^5.2.0"
-  },
-  
-"scripts": {
-  "dev": "vite",
-  "prebuild": "node scripts/generate-sitemap.js",
-  "build": "vite build",
-  "generate:sitemap": "node scripts/generate-sitemap.js",
-  "submit:sitemap": "node scripts/submit-sitemap.js",
-  "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-  "preview": "vite preview"
-}
-
+  }
 }

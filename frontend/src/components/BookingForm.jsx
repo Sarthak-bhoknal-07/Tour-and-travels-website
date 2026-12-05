@@ -1,14 +1,24 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import emailjs from '@emailjs/browser';
 import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Car, Users, MapPin, Calendar, Clock, MessageSquare, Phone, Send, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { CheckCircle2, Car, Users, MapPin, Calendar, Clock, MessageSquare, Phone, Send } from 'lucide-react';
 import { vehicles } from '../data/vehicles';
+
+const formatTime12Hour = (time24) => {
+  if (!time24 || !time24.includes(':')) return time24;
+  const [hourStr, minute] = time24.split(':');
+  const hour = Number(hourStr);
+  if (Number.isNaN(hour)) return time24;
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12;
+  return `${String(hour12).padStart(2, '0')}:${minute} ${period}`;
+};
 
 // 🚀 COMPONENTS MOVED OUTSIDE TO PREVENT REMOUNTING BUG ON MOBILE
 const InputField = ({ label, name, type = "text", icon: Icon, placeholder, value, onChange, ...props }) => (
   <div className="relative group">
-    <div className={`absolute left-4 top-1/2 -translate-y-1/2 transition-all duration-300 ${value ? 'opacity-0 scale-50' : 'opacity-40 group-focus-within:opacity-0 group-focus-within:scale-50'}`}>
+    <div className={`absolute left-4 top-1/2 -translate-y-1/2 transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-40 group-focus-within:opacity-0 group-focus-within:scale-50'}`}>
       <Icon size={20} className="text-gray-900" />
     </div>
     <input
@@ -19,7 +29,9 @@ const InputField = ({ label, name, type = "text", icon: Icon, placeholder, value
       onChange={onChange}
       placeholder={placeholder}
       autoComplete="off"
-      className={`w-full bg-gray-50 border-2 border-gray-100 rounded-2xl py-4 pr-4 transition-all duration-300 outline-none focus:border-brand-gold focus:bg-white focus:shadow-[0_0_20px_rgba(245,166,35,0.15)] text-gray-900 font-bold placeholder:text-gray-400 placeholder:font-medium ${value || type === 'date' || type === 'time' ? 'pl-6' : 'pl-12'}`}
+      className={`w-full bg-gray-50 border-2 border-gray-100 rounded-2xl py-4 pr-4 transition-all duration-300 outline-none focus:border-brand-gold focus:bg-white focus:shadow-[0_0_20px_rgba(245,166,35,0.15)] placeholder:text-gray-400 placeholder:font-medium ${
+        (type === 'date' || type === 'time') && !value ? 'text-gray-400 font-medium' : 'text-gray-900 font-bold'
+      } ${value || type === 'date' || type === 'time' ? 'pl-6' : 'pl-12'}`}
     />
     <label className={`absolute left-4 -top-2.5 bg-white px-2 text-[10px] font-black uppercase tracking-widest text-brand-gold transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
       {label}
@@ -71,7 +83,6 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     destination: '',
     travelDate: '',
     travelTime: '',
-    timePeriod: 'AM',
     vehicle: selectedCar,
     passengers: 1,
     message: '',
@@ -79,6 +90,12 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
   });
 
   const [status, setStatus] = useState({ loading: false, success: false, error: '' });
+
+  useEffect(() => {
+    if (selectedCar && vehicles.some((v) => v.id === selectedCar)) {
+      setFormData((prev) => ({ ...prev, vehicle: selectedCar }));
+    }
+  }, [selectedCar]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -88,39 +105,92 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     setFormData({ ...formData, vehicle: val });
   };
 
+  const validateForm = () => {
+    if (formData.customerName.trim().length < 2) {
+      return 'Please enter your full name (at least 2 characters).';
+    }
+    const cleanPhone = formData.mobileNumber.replace(/\D/g, '').slice(-10);
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      return 'Please enter a valid 10-digit mobile number.';
+    }
+    if (formData.pickupLocation.trim().length < 2) {
+      return 'Please enter a valid pickup location.';
+    }
+    if (formData.destination.trim().length < 2) {
+      return 'Please enter a valid drop location.';
+    }
+    if (!formData.travelDate) {
+      return 'Please select a journey date.';
+    }
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (formData.travelDate < todayStr) {
+      return 'Journey date cannot be in the past.';
+    }
+    if (!formData.travelTime) {
+      return 'Please select a pickup time.';
+    }
+    return '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status.loading) return;
+
+    const validationError = validateForm();
+    if (validationError) {
+      setStatus({ loading: false, success: false, error: validationError });
+      return;
+    }
+
     setStatus({ loading: true, success: false, error: '' });
 
-    const selectedVehicle = vehicles.find(v => v.id === formData.vehicle) || vehicles[0];
+    const selectedVehicle = vehicles.find((v) => v.id === formData.vehicle) || vehicles[0];
+    const formattedTime = formatTime12Hour(formData.travelTime);
+    const cleanPhone = formData.mobileNumber.replace(/\D/g, '').slice(-10);
+    const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '');
+    const emailServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim();
+    const emailTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim();
+    const emailPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim();
 
-    try {
-      // 1. Save to Database via Backend
+    let dbSaved = false;
+    let emailSent = false;
+
+    // 1. Save to Database via Backend (if VITE_API_URL is configured)
+    if (apiBaseUrl) {
       const backendData = {
-        ...formData,
+        customerName: formData.customerName.trim(),
+        mobileNumber: cleanPhone,
+        pickupLocation: formData.pickupLocation.trim(),
+        destination: formData.destination.trim(),
+        travelDate: formData.travelDate,
+        travelTime: formattedTime,
         vehicle: `${selectedVehicle.name} (₹${selectedVehicle.rate}/km)`,
-        travelTime: `${formData.travelTime} ${formData.timePeriod}`,
-        luggageCarrier: formData.luggageCarrier
+        passengers: Number(formData.passengers),
+        luggageCarrier: formData.luggageCarrier,
+        message: formData.message.trim(),
       };
-      
-      try {
-        await axios.post('http://localhost:8080/api/bookings', backendData);
-      } catch (dbError) {
-        console.error('❌ Database Sync Error:', dbError);
-      }
 
-      // 2. Send Email Notification
+      try {
+        await axios.post(`${apiBaseUrl}/api/bookings`, backendData, { timeout: 10000 });
+        dbSaved = true;
+      } catch (dbError) {
+        console.error('Database Sync Error:', dbError);
+      }
+    }
+
+    // 2. Send Email Notification via EmailJS (if configured)
+    if (emailServiceId && emailTemplateId && emailPublicKey) {
       const templateParams = {
         to_name: 'Sandeep Dhumal',
-        from_name: formData.customerName,
-        customer_phone: formData.mobileNumber,
-        pickup: formData.pickupLocation,
-        destination: formData.destination,
+        from_name: formData.customerName.trim(),
+        customer_phone: cleanPhone,
+        pickup: formData.pickupLocation.trim(),
+        destination: formData.destination.trim(),
         date: formData.travelDate,
-        time: `${formData.travelTime} ${formData.timePeriod}`,
+        time: formattedTime,
         vehicle: `${selectedVehicle.name} (${selectedVehicle.seats} Seater, ₹${selectedVehicle.rate}/km)`,
         passengers: formData.passengers.toString(),
-        message: formData.message || 'No special request',
+        message: formData.message.trim() || 'No special request',
         luggage_carrier: formData.luggageCarrier,
         booking_time: new Date().toLocaleString('en-IN', {
           timeZone: 'Asia/Kolkata',
@@ -133,26 +203,38 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         })
       };
 
-      await emailjs.send(
-        'service_but5dkd',
-        'template_arg2jfb',
-        templateParams,
-        'R7npt3gGO9SQky_eT'
-      );
+      try {
+        await emailjs.send(
+          emailServiceId,
+          emailTemplateId,
+          templateParams,
+          emailPublicKey
+        );
+        emailSent = true;
+      } catch (emailError) {
+        console.error('EmailJS Error:', emailError);
+      }
+    }
 
+    if (dbSaved || emailSent) {
       setStatus({ loading: false, success: true, error: '' });
       setFormData({
-        customerName: '', mobileNumber: '', pickupLocation: '',
-        destination: '', travelDate: '', travelTime: '',
-        timePeriod: 'AM', vehicle: 'ERTIGA', passengers: 1, message: '', luggageCarrier: 'No'
+        customerName: '',
+        mobileNumber: '',
+        pickupLocation: '',
+        destination: '',
+        travelDate: '',
+        travelTime: '',
+        vehicle: 'ERTIGA',
+        passengers: 1,
+        message: '',
+        luggageCarrier: 'No'
       });
-
-    } catch (error) {
-      console.error('❌ Booking Error:', error);
+    } else {
       setStatus({
         loading: false,
         success: false,
-        error: 'Booking received! Please call us to confirm: 7057053550'
+        error: 'Unable to submit online right now. Please call or WhatsApp us directly: +91 7057053550'
       });
     }
   };
@@ -275,22 +357,8 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
           <InputField label="Drop Location" name="destination" icon={MapPin} placeholder="Destination city" required value={formData.destination} onChange={handleChange} />
           <InputField label="Journey Date" name="travelDate" type="date" icon={Calendar} min={today} required value={formData.travelDate} onChange={handleChange} />
           
-          <div className="flex gap-2">
-            <div className="flex-grow">
-              <InputField label="Pickup Time" name="travelTime" type="time" icon={Clock} required value={formData.travelTime} onChange={handleChange} />
-            </div>
-            <div className="grid grid-cols-2 bg-gray-50 p-1 rounded-xl md:p-1.5 md:rounded-2xl border-2 border-gray-100 w-24 md:w-32">
-              {['AM', 'PM'].map(p => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setFormData({...formData, timePeriod: p})}
-                  className={`rounded-lg md:rounded-xl text-[8px] md:text-[10px] font-black transition-all duration-300 ${formData.timePeriod === p ? 'bg-brand-dark text-white shadow-md md:shadow-lg' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
+          <div>
+            <InputField label="Pickup Time" name="travelTime" type="time" icon={Clock} required value={formData.travelTime} onChange={handleChange} />
           </div>
 
           <div className="md:col-span-2">

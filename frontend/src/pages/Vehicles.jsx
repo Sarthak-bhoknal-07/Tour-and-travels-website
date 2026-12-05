@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Wind, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Users, Wind, CheckCircle2 } from 'lucide-react';
 import { vehicles } from '../data/vehicles';
 
 function ImageSlider({ image }) {
@@ -21,6 +21,17 @@ function ImageSlider({ image }) {
 export default function Vehicles() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const requestedCar = searchParams.get('car')?.trim().toUpperCase() || '';
+  const matchedVehicle = vehicles.find((v) => v.id === requestedCar);
+  const selectedCarId = matchedVehicle ? matchedVehicle.id : null;
+
+  useEffect(() => {
+    if (!selectedCarId) return;
+    const targetEl = document.getElementById(selectedCarId.toLowerCase());
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [selectedCarId]);
   
   return (
     <motion.div 
@@ -60,14 +71,20 @@ export default function Vehicles() {
 
         {/* Vehicles List */}
         <div className="space-y-16 max-w-6xl mx-auto">
-          {vehicles.map((vehicle, idx) => (
+          {vehicles.map((vehicle, idx) => {
+            const isHighlighted = selectedCarId === vehicle.id;
+            return (
             <motion.div 
               key={vehicle.id}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.6, delay: idx * 0.1 }}
-              className="glass-dark rounded-3xl flex flex-col md:flex-row overflow-hidden border border-white/10"
+              className={`glass-dark rounded-3xl flex flex-col md:flex-row overflow-hidden border transition-all duration-500 ${
+                isHighlighted
+                  ? 'border-brand-gold ring-2 ring-brand-gold shadow-[0_0_40px_rgba(245,166,35,0.25)]'
+                  : 'border-white/10'
+              }`}
               id={vehicle.id.toLowerCase()}
             >
               {/* Image Side */}
@@ -79,8 +96,14 @@ export default function Vehicles() {
               <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold/5 rounded-full blur-3xl"></div>
                 
-                <div className="flex justify-between items-start mb-6 relative z-10">
+                <div className="flex justify-between items-start gap-4 mb-6 relative z-10">
                   <h2 className="text-3xl md:text-4xl font-heading font-bold gold-text drop-shadow-sm">{vehicle.name}</h2>
+                  {isHighlighted && (
+                    <span className="inline-flex items-center gap-1.5 bg-brand-gold/20 border border-brand-gold/40 text-brand-gold px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shrink-0">
+                      <CheckCircle2 size={14} />
+                      Selected
+                    </span>
+                  )}
                 </div>
                 
                 <div className="flex flex-wrap gap-4 text-gray-300 mb-8 relative z-10">
@@ -107,7 +130,8 @@ export default function Vehicles() {
                 </motion.button>
               </div>
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </motion.div>

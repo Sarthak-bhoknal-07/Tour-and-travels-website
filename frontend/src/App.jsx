@@ -8,6 +8,7 @@ import Vehicles from './pages/Vehicles';
 import Gallery from './pages/Gallery';
 import Booking from './pages/Booking';
 import Contact from './pages/Contact';
+import NotFound from './pages/NotFound';
 import WhatsAppButton from './components/WhatsAppButton';
 import ScrollToTop from './components/ScrollToTop';
 
@@ -26,6 +27,7 @@ function App() {
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/booking" element={<Booking />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </AnimatePresence>
         </main>

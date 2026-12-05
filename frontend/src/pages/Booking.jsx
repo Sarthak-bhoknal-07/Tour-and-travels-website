@@ -36,7 +36,7 @@ export default function Booking() {
             transition={{ delay: 0.1 }}
             className="text-gray-400 max-w-2xl mx-auto text-lg font-sub"
           >
-            Available across all of India — Fill the form below and we'll confirm within minutes
+            Available across all of India — Fill the form below and we&apos;ll confirm within minutes
           </motion.p>
         </div>
 

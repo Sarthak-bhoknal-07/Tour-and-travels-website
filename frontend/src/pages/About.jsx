@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ShieldCheck, Map, Users, Star, Clock } from 'lucide-react';
 
-export default function About() {
+export default function About({ embedded = false }) {
   const features = [
     { icon: ShieldCheck, title: "पारदर्शक व्यवहार", desc: "आम्ही पारदर्शकतेवर विश्वास ठेवतो." },
     { icon: Map, title: "अनुभवी ड्रायव्हर", desc: "रस्त्यांची उत्तम माहिती असलेले व्यावसायिक ड्रायव्हर." },
@@ -10,18 +10,24 @@ export default function About() {
     { icon: Clock, title: "वेळेचे महत्त्व", desc: "वेळेवर पोहोचण्याची आमची खात्री." }
   ];
 
+  const HeadingTag = embedded ? 'h2' : 'h1';
+  const Wrapper = embedded ? 'section' : motion.div;
+  const wrapperProps = embedded
+    ? { className: 'bg-brand-dark py-24 text-white px-6 font-sub' }
+    : {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        className: 'bg-brand-dark pt-32 pb-24 min-h-screen text-white px-6 font-sub',
+      };
+
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="bg-brand-dark pt-32 pb-24 min-h-screen text-white px-6 font-sub"
-    >
+    <Wrapper {...wrapperProps}>
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl font-heading font-black mb-6">
+          <HeadingTag className="text-4xl sm:text-5xl font-heading font-black mb-6">
             आमच्याबद्दल - <span className="gold-text">Aadishakti Tours & Travels</span>
-          </h1>
+          </HeadingTag>
           <p className="text-gray-400 text-lg leading-relaxed max-w-2xl mx-auto">
             सेवा हीच आमची ओळख! आम्ही तुमच्या प्रवासाला सुरक्षित, आरामदायी आणि अविस्मरणीय बनवण्यासाठी कटिबद्ध आहोत.
           </p>
@@ -66,10 +72,10 @@ export default function About() {
         </div>
 
         <div className="text-center">
-            <p className="text-brand-gold text-2xl font-black italic">"सेवा हीच आमची ओळख!"</p>
+            <p className="text-brand-gold text-2xl font-black italic">&ldquo;सेवा हीच आमची ओळख!&rdquo;</p>
             <p className="mt-4 font-bold">Sandeep Dhumal - Proprietor</p>
         </div>
       </div>
-    </motion.div>
+    </Wrapper>
   );
 }
