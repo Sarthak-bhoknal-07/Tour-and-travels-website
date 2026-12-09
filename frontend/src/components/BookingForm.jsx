@@ -89,7 +89,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     luggageCarrier: 'No'
   });
 
-  const [status, setStatus] = useState({ loading: false, success: false, error: '' });
+  const [status, setStatus] = useState({ loading: false, success: false, emailSent: false, error: '' });
 
   useEffect(() => {
     if (selectedCar && vehicles.some((v) => v.id === selectedCar)) {
@@ -138,19 +138,19 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
 
     const validationError = validateForm();
     if (validationError) {
-      setStatus({ loading: false, success: false, error: validationError });
+      setStatus({ loading: false, success: false, emailSent: false, error: validationError });
       return;
     }
 
-    setStatus({ loading: true, success: false, error: '' });
+    setStatus({ loading: true, success: false, emailSent: false, error: '' });
 
     const selectedVehicle = vehicles.find((v) => v.id === formData.vehicle) || vehicles[0];
     const formattedTime = formatTime12Hour(formData.travelTime);
     const cleanPhone = formData.mobileNumber.replace(/\D/g, '').slice(-10);
     const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '');
-    const emailServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim();
-    const emailTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim();
-    const emailPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim();
+    const emailServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || 'service_but5dkd';
+    const emailTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || 'template_arg2jfb';
+    const emailPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || 'R7npt3gGO9SQky_eT';
 
     let dbSaved = false;
     let emailSent = false;
@@ -217,7 +217,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     }
 
     if (dbSaved || emailSent) {
-      setStatus({ loading: false, success: true, error: '' });
+      setStatus({ loading: false, success: true, emailSent, error: '' });
       setFormData({
         customerName: '',
         mobileNumber: '',
@@ -234,6 +234,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
       setStatus({
         loading: false,
         success: false,
+        emailSent: false,
         error: 'Unable to submit online right now. Please call or WhatsApp us directly: +91 7057053550'
       });
     }
@@ -263,9 +264,15 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
 
         <h2 className="text-4xl font-heading font-black text-gray-900 mb-4">Success!</h2>
         
-        <p className="text-green-700 font-bold mb-8 flex items-center justify-center gap-2 bg-green-50 py-2 rounded-full">
-          <span>✓</span> Notification Sent to Sandeep
-        </p>
+        {status.emailSent ? (
+          <p className="text-green-700 font-bold mb-8 flex items-center justify-center gap-2 bg-green-50 py-2 rounded-full">
+            <span>✓</span> Notification Sent to Sandeep
+          </p>
+        ) : (
+          <p className="text-amber-700 font-bold mb-8 flex items-center justify-center gap-2 bg-amber-50 py-2 px-4 rounded-full text-sm">
+            <span>✓</span> Booking Saved (Email alert failed — please WhatsApp or call to confirm)
+          </p>
+        )}
 
         <p className="text-gray-500 mb-10 max-w-sm mx-auto font-medium leading-relaxed">
           Your premium journey starts here. Sandeep Dhumal will contact you within 15 minutes.
@@ -293,7 +300,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         </div>
 
         <button
-          onClick={() => setStatus({ loading: false, success: false, error: '' })}
+          onClick={() => setStatus({ loading: false, success: false, emailSent: false, error: '' })}
           className="mt-10 text-gray-400 hover:text-brand-gold text-xs font-black tracking-widest uppercase transition-colors"
         >
           New Booking Request
