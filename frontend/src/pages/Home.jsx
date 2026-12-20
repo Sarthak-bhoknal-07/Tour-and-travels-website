@@ -253,6 +253,19 @@ export default function Home() {
           <div className="flex justify-center">
             <img src="/assets/qr.jpeg" alt="Payment QR Code" className="w-64 h-64 md:w-80 md:h-80 rounded-2xl shadow-lg border-4 border-brand-gold" />
           </div>
+
+          <div className="mt-10 pt-8 border-t border-white/10">
+            <p className="text-gray-300 text-sm sm:text-base mb-5 font-medium">
+              Enjoyed your ride with Aadishakti Tours &amp; Travels? Share your experience with us!
+            </p>
+            <Link
+              to="/feedback"
+              className="inline-flex items-center justify-center gap-2.5 bg-gold-gradient text-brand-dark px-8 py-4 rounded-2xl font-black text-base shadow-[0_15px_35px_rgba(245,166,35,0.3)] hover:scale-105 transition-all duration-300"
+            >
+              <Star className="w-5 h-5 fill-brand-dark" />
+              <span>Share Your Feedback</span>
+            </Link>
+          </div>
         </div>
       </section>
     </div>
