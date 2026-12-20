@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
+import { usePageSEO } from '../utils/seo';
 
 export default function Gallery() {
+  usePageSEO({
+    title: 'Fleet Gallery | Aadishakti Tours & Travels Pune',
+    description: 'View photos of our well-maintained AC cabs and Tempo Travellers available for rent in Pune and across India.',
+    path: '/gallery',
+  });
   const [filter, setFilter] = useState('All');
   const [selectedImage, setSelectedImage] = useState(null);
 

@@ -1,7 +1,17 @@
 import { motion } from 'framer-motion';
 import { ShieldCheck, Map, Users, Star, Clock } from 'lucide-react';
+import { usePageSEO } from '../utils/seo';
 
 export default function About({ embedded = false }) {
+  usePageSEO(
+    embedded
+      ? {}
+      : {
+          title: 'About Us | Aadishakti Tours & Travels Pune – 22+ Years Experience',
+          description: 'Learn about Aadishakti Tours & Travels in Pune, led by Sandip Dhumal with 22+ years of safe, reliable car rental and chauffeur service.',
+          path: '/about',
+        }
+  );
   const features = [
     { icon: ShieldCheck, title: "पारदर्शक व्यवहार", desc: "आम्ही पारदर्शकतेवर विश्वास ठेवतो." },
     { icon: Map, title: "अनुभवी ड्रायव्हर", desc: "रस्त्यांची उत्तम माहिती असलेले व्यावसायिक ड्रायव्हर." },
@@ -15,11 +25,11 @@ export default function About({ embedded = false }) {
   const wrapperProps = embedded
     ? { className: 'bg-brand-dark py-24 text-white px-6 font-sub' }
     : {
-        initial: { opacity: 0 },
-        animate: { opacity: 1 },
-        exit: { opacity: 0 },
-        className: 'bg-brand-dark pt-32 pb-24 min-h-screen text-white px-6 font-sub',
-      };
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      className: 'bg-brand-dark pt-32 pb-24 min-h-screen text-white px-6 font-sub',
+    };
 
   return (
     <Wrapper {...wrapperProps}>
@@ -41,39 +51,39 @@ export default function About({ embedded = false }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            {features.map((f, i) => (
-                <div key={i} className="glass-card p-6 border border-white/5 flex flex-col items-center text-center">
-                    <f.icon size={32} className="text-brand-gold mb-4"/>
-                    <h3 className="font-bold mb-2">{f.title}</h3>
-                    <p className="text-sm text-gray-400">{f.desc}</p>
-                </div>
-            ))}
+          {features.map((f, i) => (
+            <div key={i} className="glass-card p-6 border border-white/5 flex flex-col items-center text-center">
+              <f.icon size={32} className="text-brand-gold mb-4" />
+              <h3 className="font-bold mb-2">{f.title}</h3>
+              <p className="text-sm text-gray-400">{f.desc}</p>
+            </div>
+          ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
-            <div className="glass-card p-8 border border-white/5">
-                <h3 className="text-xl font-bold mb-4 gold-text">आमच्या सेवा (Service Areas)</h3>
-                <ul className="text-gray-300 space-y-2 list-disc list-inside">
-                    <li>संपूर्ण महाराष्ट्रात पिकअप व ड्रॉप सेवा</li>
-                    <li>पुणे लोकल व आउटस्टेशन</li>
-                    <li>पुणे-मुंबई प्रवास</li>
-                    <li>कौटुंबिक सहली</li>
-                    <li>कॉर्पोरेट टूर व इव्हेंट ट्रान्सपोर्ट</li>
-                    <li>धार्मिक यात्रा</li>
-                    <li>टुरिस्ट डेस्टिनेशन ट्रिप्स</li>
-                </ul>
-            </div>
-            <div className="glass-card p-8 border border-white/5">
-                <h3 className="text-xl font-bold mb-4 gold-text">धार्मिक व पर्यटन स्थळे</h3>
-                <p className="text-gray-300">
-                    शिर्डी, शनिशिंगणापूर, त्र्यंबकेश्वर, तुळजापूर, अक्कलकोट, पंढरपूर, कोल्हापूर, नरसोबाची वाडी, नाशिक, महाबळेश्वर, लोणावळा, मुंबई इ. प्रमुख स्थळांसाठी आम्ही उत्तम सोय करतो.
-                </p>
-            </div>
+          <div className="glass-card p-8 border border-white/5">
+            <h3 className="text-xl font-bold mb-4 gold-text">आमच्या सेवा (Service Areas)</h3>
+            <ul className="text-gray-300 space-y-2 list-disc list-inside">
+              <li>संपूर्ण महाराष्ट्रात पिकअप व ड्रॉप सेवा</li>
+              <li>पुणे लोकल व आउटस्टेशन</li>
+              <li>पुणे-मुंबई प्रवास</li>
+              <li>कौटुंबिक सहली</li>
+              <li>कॉर्पोरेट टूर व इव्हेंट ट्रान्सपोर्ट</li>
+              <li>धार्मिक यात्रा</li>
+              <li>टुरिस्ट डेस्टिनेशन ट्रिप्स</li>
+            </ul>
+          </div>
+          <div className="glass-card p-8 border border-white/5">
+            <h3 className="text-xl font-bold mb-4 gold-text">धार्मिक व पर्यटन स्थळे</h3>
+            <p className="text-gray-300">
+              शिर्डी, शनिशिंगणापूर, त्र्यंबकेश्वर, तुळजापूर, अक्कलकोट, पंढरपूर, कोल्हापूर, नरसोबाची वाडी, नाशिक, महाबळेश्वर, लोणावळा, मुंबई इ. प्रमुख स्थळांसाठी आम्ही उत्तम सोय करतो.
+            </p>
+          </div>
         </div>
 
         <div className="text-center">
-            <p className="text-brand-gold text-2xl font-black italic">&ldquo;सेवा हीच आमची ओळख!&rdquo;</p>
-            <p className="mt-4 font-bold">Sandeep Dhumal - Proprietor</p>
+          <p className="text-brand-gold text-2xl font-black italic">&ldquo;सेवा हीच आमची ओळख!&rdquo;</p>
+          <p className="mt-4 font-bold">Sandip Dhumal - Proprietor</p>
         </div>
       </div>
     </Wrapper>

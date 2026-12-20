@@ -22,6 +22,7 @@ export default function Navbar() {
     { name: 'Vehicles', path: '/vehicles' },
     { name: 'Gallery', path: '/gallery' },
     { name: 'Booking', path: '/booking' },
+    { name: 'Feedback', path: '/feedback' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -125,7 +126,7 @@ export default function Navbar() {
                 className="mt-8 flex items-center justify-center gap-3 bg-gold-gradient text-brand-dark px-6 py-4 rounded-2xl font-black font-sub shadow-xl shadow-brand-gold/20"
               >
                 <Phone size={24} />
-                <span className="text-lg">Call Sandeep Now</span>
+                <span className="text-lg">Call Sandip Now</span>
               </motion.a>
               <p className="text-center text-gray-500 text-[10px] font-bold uppercase tracking-[0.3em] mt-6">Available 24/7 • All India</p>
             </div>

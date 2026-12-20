@@ -44,6 +44,7 @@ export default function Footer() {
               <li><Link to="/vehicles" className="text-gray-400 hover:text-brand-gold transition-colors font-sub">Vehicles</Link></li>
               <li><Link to="/gallery" className="text-gray-400 hover:text-brand-gold transition-colors font-sub">Gallery</Link></li>
               <li><Link to="/booking" className="text-gray-400 hover:text-brand-gold transition-colors font-sub">Booking</Link></li>
+              <li><Link to="/feedback" className="text-gray-400 hover:text-brand-gold transition-colors font-sub">Feedback</Link></li>
               <li><Link to="/contact" className="text-gray-400 hover:text-brand-gold transition-colors font-sub">Contact</Link></li>
             </ul>
           </div>

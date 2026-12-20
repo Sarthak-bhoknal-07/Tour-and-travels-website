@@ -15,11 +15,24 @@ const formatTime12Hour = (time24) => {
   return `${String(hour12).padStart(2, '0')}:${minute} ${period}`;
 };
 
+const VEHICLE_CATEGORIES = [
+  { id: 'SUV', label: 'SUV', match: (v) => v.type === 'SUV' },
+  { id: 'SEDAN', label: 'Sedan', match: (v) => v.type === 'Sedan' || v.type === 'Hatchback' },
+  { id: 'TRAVELLER', label: 'Traveller', match: (v) => v.type === 'Tempo' },
+];
+
+const getCategoryForVehicle = (vehicleId) => {
+  const found = vehicles.find((v) => v.id === vehicleId);
+  if (!found) return 'SUV';
+  const cat = VEHICLE_CATEGORIES.find((c) => c.match(found));
+  return cat ? cat.id : 'SUV';
+};
+
 // 🚀 COMPONENTS MOVED OUTSIDE TO PREVENT REMOUNTING BUG ON MOBILE
 const InputField = ({ label, name, type = "text", icon: Icon, placeholder, value, onChange, ...props }) => (
   <div className="relative group">
-    <div className={`absolute left-4 top-1/2 -translate-y-1/2 transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-40 group-focus-within:opacity-0 group-focus-within:scale-50'}`}>
-      <Icon size={20} className="text-gray-900" />
+    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-40 group-focus-within:opacity-0 group-focus-within:scale-50'}`}>
+      <Icon size={16} className="text-gray-900" />
     </div>
     <input
       {...props}
@@ -29,11 +42,11 @@ const InputField = ({ label, name, type = "text", icon: Icon, placeholder, value
       onChange={onChange}
       placeholder={placeholder}
       autoComplete="off"
-      className={`w-full bg-gray-50 border-2 border-gray-100 rounded-2xl py-4 pr-4 transition-all duration-300 outline-none focus:border-brand-gold focus:bg-white focus:shadow-[0_0_20px_rgba(245,166,35,0.15)] placeholder:text-gray-400 placeholder:font-medium ${
+      className={`w-full bg-gray-50 border-2 border-gray-100 rounded-xl py-2.5 pr-3 text-xs md:text-sm transition-all duration-300 outline-none focus:border-brand-gold focus:bg-white focus:shadow-[0_0_15px_rgba(245,166,35,0.12)] placeholder:text-gray-400 placeholder:font-medium ${
         (type === 'date' || type === 'time') && !value ? 'text-gray-400 font-medium' : 'text-gray-900 font-bold'
-      } ${value || type === 'date' || type === 'time' ? 'pl-6' : 'pl-12'}`}
+      } ${value || type === 'date' || type === 'time' ? 'pl-3.5' : 'pl-9'}`}
     />
-    <label className={`absolute left-4 -top-2.5 bg-white px-2 text-[10px] font-black uppercase tracking-widest text-brand-gold transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+    <label className={`absolute left-3 -top-2 bg-white px-1.5 text-[9px] font-black uppercase tracking-widest text-brand-gold transition-all duration-300 ${value || type === 'date' || type === 'time' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'}`}>
       {label}
     </label>
   </div>
@@ -43,35 +56,26 @@ const VehicleButton = ({ v, isSelected, onClick }) => (
   <button
     type="button"
     onClick={() => onClick(v.id)}
-    className={`p-4 md:p-6 rounded-2xl md:rounded-[2rem] text-left border-2 md:border-4 transition-all duration-500 relative overflow-hidden group ${
+    className={`p-3 rounded-xl text-left border-2 transition-all duration-300 relative overflow-hidden group ${
       isSelected
-        ? 'border-brand-gold bg-brand-gold/5 shadow-lg md:shadow-xl'
-        : 'border-gray-50 bg-gray-50/50 hover:border-gray-200 hover:bg-white hover:shadow-md md:hover:shadow-lg'
+        ? 'border-brand-gold bg-brand-gold/10 shadow-md'
+        : 'border-gray-100 bg-gray-50/70 hover:border-gray-200 hover:bg-white'
     }`}
   >
-    <div className="flex justify-between items-start mb-1 md:mb-2 relative z-10">
-      <span className={`font-black text-lg md:text-xl tracking-tighter ${isSelected ? 'text-gray-900' : 'text-gray-600'}`}>{v.name}</span>
+    <div className="flex justify-between items-center gap-2 relative z-10">
+      <span className={`font-black text-xs md:text-sm tracking-tight leading-tight ${isSelected ? 'text-gray-900' : 'text-gray-700'}`}>{v.name}</span>
       {isSelected ? (
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-          <div className="bg-brand-gold p-0.5 md:p-1 rounded-full shadow-lg shadow-brand-gold/30">
-            <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 text-white" />
-          </div>
-        </motion.div>
+        <div className="bg-brand-gold p-0.5 rounded-full shrink-0">
+          <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+        </div>
       ) : (
-        <div className="w-5 h-5 md:w-7 md:h-7 rounded-full border-2 border-gray-200"></div>
+        <div className="w-4 h-4 rounded-full border-2 border-gray-200 shrink-0"></div>
       )}
     </div>
-    <div className="flex flex-col gap-0.5">
-        <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 relative z-10">{v.seats} Seater • {v.ac ? 'AC' : 'Non-AC'}</div>
-        <div className="text-brand-gold font-black text-sm relative z-10">₹{v.rate}/km</div>
+    <div className="flex items-center justify-between mt-1 relative z-10">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{v.seats} • {v.ac ? 'AC' : 'Non-AC'}</span>
+      <span className="text-brand-gold font-black text-xs">₹{v.rate}/km</span>
     </div>
-    
-    {isSelected && (
-      <motion.div 
-        layoutId="activeGlow"
-        className="absolute inset-0 bg-gradient-to-br from-brand-gold/10 to-transparent pointer-events-none"
-      />
-    )}
   </button>
 );
 
@@ -89,13 +93,31 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     luggageCarrier: 'No'
   });
 
+  const [activeCategory, setActiveCategory] = useState(() => getCategoryForVehicle(selectedCar));
   const [status, setStatus] = useState({ loading: false, success: false, emailSent: false, error: '' });
 
   useEffect(() => {
     if (selectedCar && vehicles.some((v) => v.id === selectedCar)) {
       setFormData((prev) => ({ ...prev, vehicle: selectedCar }));
+      setActiveCategory(getCategoryForVehicle(selectedCar));
     }
   }, [selectedCar]);
+
+  const handleCategoryChange = (catId) => {
+    setActiveCategory(catId);
+    const cat = VEHICLE_CATEGORIES.find((c) => c.id === catId);
+    const currentVehicle = vehicles.find((v) => v.id === formData.vehicle);
+    if (cat && currentVehicle && !cat.match(currentVehicle)) {
+      const firstInCat = vehicles.find(cat.match);
+      if (firstInCat) {
+        setFormData((prev) => ({ ...prev, vehicle: firstInCat.id }));
+      }
+    }
+  };
+
+  const visibleVehicles = vehicles.filter(
+    (VEHICLE_CATEGORIES.find((c) => c.id === activeCategory) || VEHICLE_CATEGORIES[0]).match
+  );
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -181,7 +203,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
     // 2. Send Email Notification via EmailJS (if configured)
     if (emailServiceId && emailTemplateId && emailPublicKey) {
       const templateParams = {
-        to_name: 'Sandeep Dhumal',
+        to_name: 'Sandip Dhumal',
         from_name: formData.customerName.trim(),
         customer_phone: cleanPhone,
         pickup: formData.pickupLocation.trim(),
@@ -266,7 +288,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         
         {status.emailSent ? (
           <p className="text-green-700 font-bold mb-8 flex items-center justify-center gap-2 bg-green-50 py-2 rounded-full">
-            <span>✓</span> Notification Sent to Sandeep
+            <span>✓</span> Notification Sent to Sandip
           </p>
         ) : (
           <p className="text-amber-700 font-bold mb-8 flex items-center justify-center gap-2 bg-amber-50 py-2 px-4 rounded-full text-sm">
@@ -275,7 +297,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         )}
 
         <p className="text-gray-500 mb-10 max-w-sm mx-auto font-medium leading-relaxed">
-          Your premium journey starts here. Sandeep Dhumal will contact you within 15 minutes.
+          Your premium journey starts here. Sandip Dhumal will contact you within 15 minutes.
         </p>
 
         <div className="flex flex-col gap-4">
@@ -310,37 +332,51 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-6 md:p-12 rounded-[2rem] md:rounded-[2.5rem] shadow-[0_40px_120px_rgba(0,0,0,0.15)] border-t-[10px] md:border-t-[12px] border-brand-gold relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-brand-gold/5 rounded-full -translate-y-32 translate-x-32 blur-3xl"></div>
-      
-      <div className="mb-8 md:mb-12 text-center md:text-left relative z-10">
-        <h2 className="text-3xl md:text-5xl font-heading font-black text-gray-900 mb-3 md:mb-4 tracking-tighter">
-          Premium <span className="text-brand-gold italic">Booking</span>
-        </h2>
-        <div className="w-16 md:w-20 h-1 md:h-1.5 bg-brand-gold mx-auto md:mx-0 rounded-full mb-4 md:mb-6 shadow-[0_0_10px_rgba(245,166,35,0.5)]"></div>
-        <p className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[8px] md:text-[10px]">
-          24/7 VIP Chauffeur Service • All India
-        </p>
+    <form onSubmit={handleSubmit} className="bg-white p-5 md:p-7 rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,0.18)] border-t-[8px] border-brand-gold relative overflow-hidden">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 relative z-10">
+        <div>
+          <h2 className="text-2xl md:text-3xl font-heading font-black text-gray-900 tracking-tighter">
+            Premium <span className="text-brand-gold italic">Booking</span>
+          </h2>
+          <p className="text-gray-400 font-bold uppercase tracking-[0.18em] text-[9px]">
+            24/7 VIP Chauffeur Service • All India
+          </p>
+        </div>
+
+        {/* Vehicle Category Tabs */}
+        <div className="flex bg-gray-100 p-1 rounded-xl gap-1">
+          {VEHICLE_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => handleCategoryChange(cat.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                activeCategory === cat.id
+                  ? 'bg-brand-dark text-white shadow-sm'
+                  : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {status.error && (
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="mb-8 p-4 md:p-5 bg-red-50 border-2 border-red-100 rounded-xl md:rounded-2xl text-red-700 text-xs md:text-sm font-black flex items-center gap-3 md:gap-4 shadow-sm"
+          className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-bold flex items-center gap-2.5"
         >
-          <div className="w-8 h-8 md:w-10 md:h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-lg">⚠️</div>
+          <span>⚠️</span>
           {status.error}
         </motion.div>
       )}
 
-      {/* Vehicle Selection */}
-      <div className="mb-10 md:mb-12 relative z-10">
-        <label className="block text-gray-900 font-black mb-4 md:mb-6 flex items-center gap-2 md:gap-3 text-[10px] md:text-sm uppercase tracking-[0.2em]">
-          <Car className="w-4 h-4 md:w-5 md:h-5 text-brand-gold" /> 1. Select Vehicle Class
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-          {vehicles.map(v => (
+      {/* Compact Vehicle Selection */}
+      <div className="mb-4 relative z-10">
+        <div className={`grid gap-2.5 ${visibleVehicles.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
+          {visibleVehicles.map(v => (
             <VehicleButton 
               key={v.id} 
               v={v} 
@@ -351,80 +387,66 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         </div>
       </div>
 
-      {/* Form Fields */}
-      <div className="relative z-10">
-        <label className="block text-gray-900 font-black mb-4 md:mb-6 flex items-center gap-2 md:gap-3 text-[10px] md:text-sm uppercase tracking-[0.2em]">
-          <Users className="w-4 h-4 md:w-5 md:h-5 text-brand-gold" /> 2. Trip Details
-        </label>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          <InputField label="Full Name" name="customerName" icon={Users} placeholder="Enter your full name" required value={formData.customerName} onChange={handleChange} />
-          <InputField label="Mobile Number" name="mobileNumber" type="tel" icon={Phone} placeholder="10-digit mobile number" required value={formData.mobileNumber} onChange={handleChange} />
-          <InputField label="Pickup From" name="pickupLocation" icon={MapPin} placeholder="Pickup area or city" required value={formData.pickupLocation} onChange={handleChange} />
-          <InputField label="Drop Location" name="destination" icon={MapPin} placeholder="Destination city" required value={formData.destination} onChange={handleChange} />
+      {/* Compact Form Fields */}
+      <div className="relative z-10 space-y-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <InputField label="Full Name" name="customerName" icon={Users} placeholder="Full Name *" required value={formData.customerName} onChange={handleChange} />
+          <InputField label="Mobile Number" name="mobileNumber" type="tel" icon={Phone} placeholder="10-digit Mobile *" required value={formData.mobileNumber} onChange={handleChange} />
+          <InputField label="Pickup From" name="pickupLocation" icon={MapPin} placeholder="Pickup Location *" required value={formData.pickupLocation} onChange={handleChange} />
+          <InputField label="Drop Location" name="destination" icon={MapPin} placeholder="Drop Location *" required value={formData.destination} onChange={handleChange} />
           <InputField label="Journey Date" name="travelDate" type="date" icon={Calendar} min={today} required value={formData.travelDate} onChange={handleChange} />
-          
-          <div>
-            <InputField label="Pickup Time" name="travelTime" type="time" icon={Clock} required value={formData.travelTime} onChange={handleChange} />
+          <InputField label="Pickup Time" name="travelTime" type="time" icon={Clock} required value={formData.travelTime} onChange={handleChange} />
+
+          <div className="relative">
+            <select
+              name="passengers"
+              value={formData.passengers}
+              onChange={handleChange}
+              className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl py-2.5 pl-9 pr-7 appearance-none outline-none focus:border-brand-gold transition-all text-gray-900 font-bold text-xs md:text-sm"
+            >
+              {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(num => (
+                <option key={num} value={num}>{num} Passenger{num > 1 ? 's' : ''}</option>
+              ))}
+            </select>
+            <Users className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <label className="absolute left-3 -top-2 bg-white px-1.5 text-[9px] font-black uppercase tracking-widest text-brand-gold">
+              Passengers
+            </label>
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[10px]">▼</div>
           </div>
 
-          <div className="md:col-span-2">
-            <div className="relative">
-              <select
-                name="passengers"
-                value={formData.passengers}
-                onChange={handleChange}
-                className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl md:rounded-2xl py-3 md:py-4 pl-10 md:pl-12 pr-4 appearance-none outline-none focus:border-brand-gold transition-all text-gray-900 font-bold text-sm md:text-base"
-              >
-                {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(num => (
-                  <option key={num} value={num}>{num} Passenger{num > 1 ? 's' : ''}</option>
-                ))}
-              </select>
-              <Users className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 md:w-5 md:h-5" />
-              <label className="absolute left-4 -top-2 bg-white px-2 text-[8px] md:text-[10px] font-black uppercase tracking-widest text-brand-gold">
-                No. of Passengers
-              </label>
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-xs">▼</div>
+          <div className="flex items-center justify-between bg-gray-50 border-2 border-gray-100 rounded-xl px-3 py-2">
+            <span className="text-[11px] font-black uppercase tracking-wider text-gray-500">Carrier:</span>
+            <div className="flex items-center gap-3">
+              {['Yes', 'No'].map((option) => (
+                <label key={option} className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="luggageCarrier"
+                    value={option}
+                    checked={formData.luggageCarrier === option}
+                    onChange={handleChange}
+                    className="accent-brand-gold w-3.5 h-3.5"
+                  />
+                  <span className="text-gray-800 font-bold text-xs">{option}</span>
+                </label>
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="mt-6 md:mt-8">
-          <div className="relative">
-            <textarea
-              name="message"
-              rows="3"
-              value={formData.message}
-              onChange={handleChange}
-              className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl md:rounded-2xl py-3 md:py-4 px-4 md:px-6 outline-none focus:border-brand-gold transition-all text-gray-900 font-bold placeholder:text-gray-400 placeholder:font-medium text-sm md:text-base"
-              placeholder="Any special requests? (e.g. luggage info, extra stops)"
-            ></textarea>
-            <label className={`absolute left-4 -top-2 bg-white px-2 text-[8px] md:text-[10px] font-black uppercase tracking-widest text-brand-gold transition-all duration-300 ${formData.message ? 'opacity-100' : 'opacity-0'}`}>
-              Special Request
-            </label>
-          </div>
-        </div>
-
-        {/* New Luggage Field */}
-        <div className="mt-6 md:mt-8 p-4 md:p-6 bg-gray-50 rounded-2xl border-2 border-gray-100">
-          <label className="block text-gray-900 font-black mb-4 flex items-center gap-2 text-[10px] md:text-sm uppercase tracking-[0.2em]">
-             Luggage Carrier Required
+        <div className="relative">
+          <textarea
+            name="message"
+            rows="2"
+            value={formData.message}
+            onChange={handleChange}
+            className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl py-2.5 px-3.5 outline-none focus:border-brand-gold focus:bg-white transition-all text-gray-900 font-bold placeholder:text-gray-400 placeholder:font-medium text-xs md:text-sm resize-none"
+            placeholder="Special requests (e.g. luggage info, extra stops)"
+          ></textarea>
+          <label className={`absolute left-3 -top-2 bg-white px-1.5 text-[9px] font-black uppercase tracking-widest text-brand-gold transition-all duration-300 ${formData.message ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            Special Request
           </label>
-          <div className="flex gap-4">
-            {['Yes', 'No'].map((option) => (
-              <label key={option} className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="luggageCarrier"
-                  value={option}
-                  checked={formData.luggageCarrier === option}
-                  onChange={handleChange}
-                  className="accent-brand-gold w-4 h-4"
-                />
-                <span className="text-gray-700 font-bold">{option}</span>
-              </label>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -433,7 +455,7 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         whileTap={{ scale: 0.99 }}
         disabled={status.loading}
         type="submit"
-        className={`w-full mt-8 md:mt-12 py-4 md:py-6 rounded-2xl md:rounded-3xl font-black text-white text-lg md:text-xl transition-all shadow-xl md:shadow-2xl flex items-center justify-center gap-3 md:gap-4 relative overflow-hidden group ${
+        className={`w-full mt-4 py-3.5 rounded-2xl font-black text-white text-sm transition-all shadow-lg flex items-center justify-center gap-2.5 relative overflow-hidden group ${
           status.loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-brand-dark hover:shadow-brand-dark/30'
         }`}
       >
@@ -441,13 +463,13 @@ export default function BookingForm({ selectedCar = 'ERTIGA' }) {
         
         {status.loading ? (
           <>
-            <div className="w-5 h-5 md:w-7 md:h-7 border-2 md:border-4 border-white/30 border-t-white rounded-full animate-spin" />
-            <span className="relative z-10 text-sm md:text-base">Processing VIP Request...</span>
+            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <span className="relative z-10 text-xs uppercase tracking-widest">Processing Request...</span>
           </>
         ) : (
           <>
-            <Send className="w-5 h-5 md:w-6 md:h-6 relative z-10 group-hover:text-brand-dark transition-colors duration-300" />
-            <span className="relative z-10 group-hover:text-brand-dark transition-colors duration-300 uppercase tracking-widest text-sm md:text-base">Confirm Booking Now</span>
+            <Send className="w-4 h-4 relative z-10 group-hover:text-brand-dark transition-colors duration-300" />
+            <span className="relative z-10 group-hover:text-brand-dark transition-colors duration-300 uppercase tracking-widest text-xs">Confirm Booking Now</span>
           </>
         )}
       </motion.button>

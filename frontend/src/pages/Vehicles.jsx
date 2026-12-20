@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, Wind, CheckCircle2 } from 'lucide-react';
 import { vehicles } from '../data/vehicles';
+import { usePageSEO } from '../utils/seo';
 
 function ImageSlider({ image }) {
   // Use a single image as there's only one per vehicle in the new structure
@@ -19,6 +20,11 @@ function ImageSlider({ image }) {
 }
 
 export default function Vehicles() {
+  usePageSEO({
+    title: 'Vehicles & Tariff in Pune | Ertiga, Innova Crysta, Dzire, Tempo Traveller',
+    description: 'Explore our fleet in Pune: Suzuki Ertiga, Innova Crysta, Toyota Glanza, Swift Dzire, Hyundai Aura, and 17-seater Tempo Traveller with transparent per-km rates.',
+    path: '/vehicles',
+  });
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const requestedCar = searchParams.get('car')?.trim().toUpperCase() || '';

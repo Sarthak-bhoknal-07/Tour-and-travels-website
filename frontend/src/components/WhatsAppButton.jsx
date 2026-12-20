@@ -18,7 +18,7 @@ export default function WhatsAppButton() {
             exit={{ opacity: 0, x: 20, scale: 0.8 }}
             className="bg-brand-dark border-2 border-brand-gold/50 text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-2xl backdrop-blur-xl whitespace-nowrap hidden sm:block"
           >
-            Chat with <span className="text-brand-gold">Sandeep</span>
+            Chat with <span className="text-brand-gold">Sandip</span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -6,8 +6,14 @@ import DriverSection from '../components/DriverSection';
 import BookingForm from '../components/BookingForm';
 import { vehicles } from '../data/vehicles';
 import About from './About';
+import { usePageSEO } from '../utils/seo';
 
 export default function Home() {
+  usePageSEO({
+    title: 'Aadishakti Tours & Travels Pune | Best Car Rental & Cab Service in Pune',
+    description: 'Looking for tours and travels in Pune? Aadishakti Tours & Travels offers 24/7 car rental, Pune Airport pickup, and outstation cab service across Maharashtra and India.',
+    path: '/',
+  });
 
   const heroStagger = {
     hidden: { opacity: 0, y: -50 },
@@ -58,7 +64,7 @@ export default function Home() {
             </motion.h1>
             
             <motion.p variants={heroItem} className="text-base sm:text-2xl text-gray-300 mb-8 sm:mb-12 max-w-3xl leading-relaxed opacity-90 mx-auto font-medium">
-              Experience the pinnacle of <span className="text-brand-gold italic">Luxury & Safety</span>. Available across <span className="text-brand-gold font-bold underline decoration-brand-gold/30 underline-offset-8">All of India</span>.
+              Experience the pinnacle of <span className="text-brand-gold italic">Luxury & Safety</span>. Based in <span className="text-brand-gold font-bold">Pune</span>, serving <span className="text-brand-gold font-bold underline decoration-brand-gold/30 underline-offset-8">All of India</span>.
             </motion.p>
             
             <motion.div variants={heroItem} className="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full sm:w-auto mb-12 sm:mb-20 justify-center">
@@ -124,7 +130,7 @@ export default function Home() {
           
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {[
-              { icon: ShieldCheck, title: "Unmatched Safety", desc: "Your safety is our priority. Sandeep is a licensed professional." },
+              { icon: ShieldCheck, title: "Unmatched Safety", desc: "Your safety is our priority. Sandip is a licensed professional." },
               { icon: Clock, title: "Always On Time", desc: "Punctuality is in our DNA. We reach 10 minutes before time." },
               { icon: Map, title: "All India Expert", desc: "Expert navigation across all Indian states and highway routes." },
               { icon: Star, title: "Premium Comfort", desc: "Strictly sanitized AC vehicles for a refreshing journey." }

@@ -1,8 +1,14 @@
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import BookingForm from '../components/BookingForm';
+import { usePageSEO } from '../utils/seo';
 
 export default function Booking() {
+  usePageSEO({
+    title: 'Book a Cab in Pune Online | Aadishakti Tours & Travels',
+    description: 'Book Ertiga, Innova Crysta, Swift Dzire, Glanza, Aura, or Tempo Traveller online in Pune for airport, local, and outstation trips.',
+    path: '/booking',
+  });
   const location = useLocation();
   const preSelectedCar = location.state?.selectedCar || 'ERTIGA';
 

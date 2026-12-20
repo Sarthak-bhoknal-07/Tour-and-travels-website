@@ -48,7 +48,7 @@ export default function DriverSection() {
                 <div className="w-full h-full rounded-full overflow-hidden border-2 md:border-4 border-brand-dark">
                   <img 
                     src="/assets/driver.jpg" 
-                    alt="Sandeep Dhumal - Professional Driver" 
+                    alt="Sandip Dhumal - Professional Driver" 
                     className="w-full h-full object-cover grayscale-[20%] hover:grayscale-0 transition-all duration-700" 
                   />
                 </div>
@@ -79,7 +79,7 @@ export default function DriverSection() {
               <h4 className="text-brand-gold font-black tracking-[0.2em] md:tracking-[0.3em] uppercase text-[10px] md:text-xs">Proprietor & Expert</h4>
             </div>
             
-            <h2 className="text-4xl md:text-7xl font-heading font-black text-white mb-3 md:mb-4 leading-none">Sandeep <span className="gold-text">Dhumal</span></h2>
+            <h2 className="text-4xl md:text-7xl font-heading font-black text-white mb-3 md:mb-4 leading-none">Sandip <span className="gold-text">Dhumal</span></h2>
             <p className="text-base md:text-xl text-gray-400 font-medium mb-8 md:mb-12 max-w-xl mx-auto lg:mx-0">A legacy of excellence on wheels, ensuring every kilometer is safe and premium.</p>
 
             <div className="flex flex-row items-center justify-center lg:justify-start gap-4 md:gap-8 mb-10 md:mb-16">

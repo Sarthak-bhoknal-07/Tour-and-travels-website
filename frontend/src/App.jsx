@@ -7,6 +7,7 @@ import About from './pages/About';
 import Vehicles from './pages/Vehicles';
 import Gallery from './pages/Gallery';
 import Booking from './pages/Booking';
+import Feedback from './pages/Feedback';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -26,6 +27,7 @@ function App() {
               <Route path="/vehicles" element={<Vehicles />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/booking" element={<Booking />} />
+              <Route path="/feedback" element={<Feedback />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -1,7 +1,13 @@
 import { Phone, MapPin, Clock, MessageSquare, Globe } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { usePageSEO } from '../utils/seo';
 
 export default function Contact() {
+  usePageSEO({
+    title: 'Contact Us in Pune | Aadishakti Tours & Travels – +91 7057053550',
+    description: 'Contact Aadishakti Tours & Travels in Pune for 24/7 cab booking, airport transfers, and outstation tour packages. Call +91 7057053550.',
+    path: '/contact',
+  });
   return (
     <motion.div 
       initial={{ opacity: 0 }}
@@ -111,7 +117,7 @@ export default function Contact() {
             </div>
             
             <div className="mt-12 pt-8 border-t border-white/10">
-              <p className="text-lg text-gray-400 font-sub">Proprietor: <span className="text-white font-bold">Sandeep Dhumal</span></p>
+              <p className="text-lg text-gray-400 font-sub">Proprietor: <span className="text-white font-bold">Sandip Dhumal</span></p>
             </div>
           </motion.div>
 
