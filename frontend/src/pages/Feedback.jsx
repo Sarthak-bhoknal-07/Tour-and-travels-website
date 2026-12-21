@@ -1,9 +1,18 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp,
+} from 'firebase/firestore';
 import { motion } from 'framer-motion';
 import { Star, Send, CheckCircle2, Car, Phone, User, MessageSquareQuote } from 'lucide-react';
 import { vehicles } from '../data/vehicles';
 import { usePageSEO } from '../utils/seo';
+import { db } from '../utils/firebase';
 
 const HIGHLIGHT_TAGS = [
   'Punctual Pickup',
@@ -23,9 +32,9 @@ const RATING_LABELS = {
 
 const STORAGE_KEY = 'aadishakti_feedback_reviews';
 
-const formatReviewDate = (dateStr) => {
-  if (!dateStr) return 'Recent';
-  const date = new Date(dateStr);
+const formatReviewDate = (dateVal) => {
+  if (!dateVal) return 'Recent';
+  const date = typeof dateVal?.toDate === 'function' ? dateVal.toDate() : new Date(dateVal);
   if (Number.isNaN(date.getTime())) return 'Recent';
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
@@ -51,6 +60,24 @@ export default function Feedback() {
   const [status, setStatus] = useState({ loading: false, success: false, error: '' });
 
   useEffect(() => {
+    if (db) {
+      const q = query(collection(db, 'feedbacks'), orderBy('createdAt', 'desc'));
+      const unsubscribe = onSnapshot(
+        q,
+        (snapshot) => {
+          const items = snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+          setReviews(items);
+        },
+        (err) => {
+          console.error('Firestore feedback error:', err);
+        }
+      );
+      return () => unsubscribe();
+    }
+
     const loadFeedback = async () => {
       const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '');
       if (apiBaseUrl) {
@@ -117,6 +144,37 @@ export default function Feedback() {
       comment: formData.comment.trim(),
       mobileNumber: formData.mobileNumber.replace(/\D/g, '').slice(-10),
     };
+
+    if (db) {
+      try {
+        await addDoc(collection(db, 'feedbacks'), {
+          customerName: payload.customerName,
+          vehicle: payload.vehicle,
+          rating: payload.rating,
+          tags: payload.tags,
+          comment: payload.comment,
+          createdAt: serverTimestamp(),
+        });
+        setFormData({
+          customerName: '',
+          vehicle: vehicles[0]?.name || 'Ertiga',
+          mobileNumber: '',
+          rating: 0,
+          tags: ['Punctual Pickup', 'Clean AC Car'],
+          comment: '',
+        });
+        setStatus({ loading: false, success: true, error: '' });
+        return;
+      } catch (err) {
+        console.error('Firestore submit error:', err);
+        setStatus({
+          loading: false,
+          success: false,
+          error: 'Could not save review right now. Please try again.',
+        });
+        return;
+      }
+    }
 
     let savedReview = {
       ...payload,
